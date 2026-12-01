@@ -3,6 +3,8 @@ const cors = require("cors");
 const multer = require("multer");
 const app = express();
 const Joi = require("joi");
+const mongoose = require("mongoose")
+require("dotenv").config();
 app.use(express.static("public"));
 app.use(express.json());
 app.use(cors());
@@ -92,6 +94,26 @@ let dreams = [
         "_id": "9"
     }
 ]
+
+mongoose
+    .connect(process.env.MONGODB_URI)
+    .then(() => {
+        console.log("connected to mongodb");
+    })
+    .catch((error) => {
+        console.log("couldn't connect to mongodb", error);
+    });
+
+const dreamSchema = new mongoose.Schema({
+    _id: Number,
+    title: String,
+    description: String,
+    type: String,
+    img_name: String,
+    yes_count: Number
+});
+
+const Dream = mongoose.model("Dream", dreamSchema);
 
 app.get("/api/dreams", (req,res)=>{
     res.send(dreams);

@@ -78,15 +78,8 @@ app.post("/api/dreams", upload.single("img_name"), async(req, res)=> {
     console.log("Passed Validation");
 });
 
-app.put("/api/dreams/:id", upload.single("img_name") , (req,res)=>{
+app.put("/api/dreams/:id", upload.single("img_name") , async(req,res)=>{
     console.log("In put");
-
-    const dream = dreams.find((d)=>String(d._id)===req.params.id);
-    
-    if(!dream){
-        res.status(404).send("The dream you tried to edit is not avaliable.");
-        return;
-    }
 
     const result = validateDream(req.body);
 
@@ -111,13 +104,21 @@ app.put("/api/dreams/:id", upload.single("img_name") , (req,res)=>{
     if(req.file){
         fieldsToUpdate.main_image = req.file.filename;
     }
+
+    const success = await Dream.updateOne({_id:req.params.id},fieldsToUpdate);
     
+    if(!success) {
+        res.status(404).send("Dream not found");
+        return;
+    }
+
+    const dream = await Dream.findById(req.params.id);
     res.status(200).send(dream);
 
 });
 
-app.delete("/api/dreams/:id", (req,res)=>{
-    const dream = dreams.find((d)=>String(d._id)===req.params.id);
+app.delete("/api/dreams/:id", async(req,res)=>{
+    const dream = await Dream.findByIdAndDelete(req.params.id);
 
     if(!dream){
         res.status(404).send("The dream you tried deleting is not avaliable.");

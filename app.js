@@ -98,7 +98,7 @@ app.get("/api/dreams", (req,res)=>{
 });
 
 app.get("/api/dreams/:id", (req,res)=>{
-    const dream = dreams.find((d)=>d._id===parseInt(req.params.id));
+    const dream = dreams.find((d)=>String(d._id)===req.params.id);
     res.send(dream);
     });
 
@@ -133,7 +133,7 @@ app.post("/api/dreams", upload.single("img_name"), (req, res)=> {
 app.put("/api/dreams/:id", upload.single("img_name") , (req,res)=>{
     console.log("In put");
 
-    const dream = dreams.find((d)=>d._id===parseInt(req.params.id));
+    const dream = dreams.find((d)=>String(d._id)===req.params.id);
     
     if(!dream){
         res.status(404).send("The dream you tried to edit is not avaliable.");
@@ -162,7 +162,7 @@ app.put("/api/dreams/:id", upload.single("img_name") , (req,res)=>{
 });
 
 app.delete("/api/dreams/:id", (req,res)=>{
-    const dream = dreams.find((d)=>d._id===parseInt(req.params.id));
+    const dream = dreams.find((d)=>String(d._id)===req.params.id);
 
     if(!dream){
         res.status(404).send("The dream you tried deleting is not avaliable.");

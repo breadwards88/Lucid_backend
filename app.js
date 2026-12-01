@@ -97,6 +97,11 @@ app.get("/api/dreams", (req,res)=>{
     res.send(dreams);
 });
 
+app.get("/api/dreams/:id", (req,res)=>{
+    const dream = dreams.find((d)=>d._id===parseInt(req.params.id));
+    res.send(dream);
+    });
+
 app.post("/api/dreams", upload.single("img_name"), (req, res)=> {
     const result = validateDream(req.body);
 
@@ -124,6 +129,49 @@ app.post("/api/dreams", upload.single("img_name"), (req, res)=> {
     res.status(200).send(dream);
     console.log("Passed Validation");
 });
+
+app.put("/api/dreams/:id", upload.single("img_name") , (req,res)=>{
+    console.log("In put");
+
+    const dream = dreams.find((d)=>d._id===parseInt(req.params.id));
+    
+    if(!dream){
+        res.status(404).send("The dream you tried to edit is not avaliable.");
+        return;
+    }
+
+    const result = validateDream(req.body);
+
+    if(result.error){
+        console.log("Error in validation");
+        res.status(400).send(result.error.details[0].message);
+        return;
+    }
+
+    dream.title = req.body.title;
+    dream.description = req.body.description;
+    dream.type = req.body.type;
+    dream.yes_count = 0;
+    
+    if(req.file){
+        dream.main_image = req.file.filename;
+    }
+    
+    res.status(200).send(dream);
+
+});
+
+app.delete("/api/dreams/:id", (req,res)=>{
+    if(!dream){
+        res.status(404).send("The dream you tried deleting is not avaliable.");
+        return;
+    }
+
+    const index = dreams.indexOf(dream);
+    dreams.splice(index,1);
+    res.status(200).send(dream);
+
+    });
 
 const validateDream = (dream) => {
     const schema = Joi.object({

@@ -162,6 +162,8 @@ app.put("/api/dreams/:id", upload.single("img_name") , (req,res)=>{
 });
 
 app.delete("/api/dreams/:id", (req,res)=>{
+    const dream = dreams.find((d)=>d._id===parseInt(req.params.id));
+
     if(!dream){
         res.status(404).send("The dream you tried deleting is not avaliable.");
         return;

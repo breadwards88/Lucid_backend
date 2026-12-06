@@ -117,8 +117,6 @@ app.delete("/api/dreams/:id", async(req,res)=>{
         return;
     }
 
-    const index = dreams.indexOf(dream);
-    dreams.splice(index,1);
     res.status(200).send(dream);
 
     });

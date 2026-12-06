@@ -60,7 +60,6 @@ app.post("/api/dreams", upload.single("img_name"), async(req, res)=> {
     }
 
     const dream = new Dream ({
-        _id:dreams.length+1,
         title:req.body.title,
         description:req.body.description,
         type:req.body.type,

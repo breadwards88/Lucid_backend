@@ -93,12 +93,6 @@ app.put("/api/dreams/:id", upload.single("img_name") , async(req,res)=>{
         type : req.body.type,
         yes_count : 0
     }
-
-    dream.title = req.body.title;
-    dream.description = req.body.description;
-    dream.type = req.body.type;
-    dream.yes_count = 0;
-    
     if(req.file){
         fieldsToUpdate.main_image = req.file.filename;
     }

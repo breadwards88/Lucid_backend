@@ -33,6 +33,7 @@ const dreamSchema = new mongoose.Schema({
     title: String,
     description: String,
     type: String,
+    location: String,
     img_name: String,
     yes_count: Number
 });
@@ -77,6 +78,7 @@ app.post("/api/dreams", upload.single("img_name"), async(req, res)=> {
         title:req.body.title,
         description:req.body.description,
         type:req.body.type,
+        location:req.body.location || "",
         img_name: req.file ? `/images/${req.file.filename}` : "",
         yes_count: "0",
     });
@@ -105,7 +107,8 @@ app.put("/api/dreams/:id", upload.single("img_name") , async(req,res)=>{
     const fieldsToUpdate = {
         title : req.body.title,
         description : req.body.description,
-        type : req.body.type
+        type : req.body.type,
+        location : req.body.location || ""
     }
     if(req.file){
         fieldsToUpdate.main_image = req.file.filename;
@@ -140,6 +143,11 @@ const validateDream = (dream) => {
         title:Joi.string().min(4).required(),
         description:Joi.string().min(0),
         type:Joi.string().valid("Short-term", "Long-term", "Destination", "Time Sensitive").required(),
+        location:Joi.when("type", {
+            is: "Destination",
+            then: Joi.string().trim().min(2).required(),
+            otherwise: Joi.string().allow("")
+        }),
     });
     return schema.validate(dream);
 }

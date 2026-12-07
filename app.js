@@ -83,10 +83,6 @@ app.post("/api/dreams", upload.single("img_name"), async(req, res)=> {
         yes_count: "0",
     });
 
-    if (req.file){
-        dream.main_image = req.file.filename;
-    }
-
     const newDream = await dream.save();
 
     res.status(200).send(newDream);
@@ -111,7 +107,7 @@ app.put("/api/dreams/:id", upload.single("img_name") , async(req,res)=>{
         location : req.body.location || ""
     }
     if(req.file){
-        fieldsToUpdate.main_image = req.file.filename;
+        fieldsToUpdate.img_name = `/images/${req.file.filename}`;
     }
 
     const success = await Dream.updateOne({_id:req.params.id},fieldsToUpdate);

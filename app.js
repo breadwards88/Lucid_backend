@@ -40,7 +40,7 @@ const dreamSchema = new mongoose.Schema({
 const Dream = mongoose.model("Dream", dreamSchema);
 
 app.get("/api/dreams", async(req,res)=>{
-    const dreams = await Dream.find();
+    const dreams = await Dream.find().sort({ yes_count: -1, _id: 1 });
     res.send(dreams);
 });
 
@@ -48,6 +48,21 @@ app.get("/api/dreams/:id", async(req,res)=>{
     const dream = await House.findbyID(req.params.id);
     res.send(dream);
     });
+
+app.post("/api/dreams/:id/share", async(req,res)=>{
+    const dream = await Dream.findByIdAndUpdate(
+        req.params.id,
+        {$inc: {yes_count: 1}},
+        {new: true}
+    );
+
+    if(!dream){
+        res.status(404).send("Dream not found");
+        return;
+    }
+
+    res.status(200).send(dream);
+});
 
 app.post("/api/dreams", upload.single("img_name"), async(req, res)=> {
     const result = validateDream(req.body);
@@ -90,8 +105,7 @@ app.put("/api/dreams/:id", upload.single("img_name") , async(req,res)=>{
     const fieldsToUpdate = {
         title : req.body.title,
         description : req.body.description,
-        type : req.body.type,
-        yes_count : 0
+        type : req.body.type
     }
     if(req.file){
         fieldsToUpdate.main_image = req.file.filename;
